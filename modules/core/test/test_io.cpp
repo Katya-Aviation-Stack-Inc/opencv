@@ -2211,7 +2211,6 @@ TEST(Core_InputOutput, YAML_Compatibility)
 {
     string filename = cv::tempfile(".yaml");
 
-    // 1. Write using DEFAULT (should be 1.2 compatible now)
     {
         FileStorage fs(filename, FileStorage::WRITE | FileStorage::FORMAT_YAML);
         ASSERT_TRUE(fs.isOpened());
@@ -2220,18 +2219,17 @@ TEST(Core_InputOutput, YAML_Compatibility)
         fs.release();
     }
 
-    // 2. Verify Default is Modern (Literals + No Legacy Header)
     {
         std::ifstream file(filename.c_str());
         std::stringstream buffer;
         buffer << file.rdbuf();
         std::string content = buffer.str();
 
-        EXPECT_NE(content.find("bool_true: true"), std::string::npos); // Found 'true'
-        EXPECT_EQ(content.find("%YAML:1.0"), std::string::npos);       // No 1.0 Header
+        EXPECT_EQ(content.find("%YAML 1.2"), (size_t)0);
+        EXPECT_NE(content.find("bool_true: true"), std::string::npos);
+        EXPECT_NE(content.find("bool_false: false"), std::string::npos);
     }
 
-    // 3. Write using LEGACY flag
     {
         FileStorage fs(filename, FileStorage::WRITE | FileStorage::FORMAT_YAML_1_0);
         ASSERT_TRUE(fs.isOpened());
@@ -2239,18 +2237,32 @@ TEST(Core_InputOutput, YAML_Compatibility)
         fs.release();
     }
 
-    // 4. Verify Legacy (Integers + Strict Header)
     {
         std::ifstream file(filename.c_str());
         std::stringstream buffer;
         buffer << file.rdbuf();
         std::string content = buffer.str();
 
-        EXPECT_NE(content.find("bool_true: 1"), std::string::npos);    // Found '1'
-        EXPECT_NE(content.find("%YAML:1.0"), std::string::npos);       // Found 1.0 Header
+        EXPECT_EQ(content.find("%YAML:1.0"), (size_t)0);
+        EXPECT_NE(content.find("bool_true: 1"), std::string::npos);
     }
 
     remove(filename.c_str());
+}
+
+TEST(Core_InputOutput, YAML_Python_Interop)
+{
+    std::string python_yaml =
+        "valid: true\n"
+        "invalid: false\n"
+        "val: 42\n";
+
+    FileStorage fs(python_yaml, FileStorage::READ | FileStorage::MEMORY | FileStorage::FORMAT_YAML);
+    ASSERT_TRUE(fs.isOpened());
+
+    EXPECT_EQ((int)fs["valid"], 1);
+    EXPECT_EQ((int)fs["invalid"], 0);
+    EXPECT_EQ((int)fs["val"], 42);
 }
 
 }} // namespace

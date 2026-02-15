@@ -755,15 +755,20 @@ bool FileStorage::Impl::open(const char *filename_or_buf, int _flags, const char
         size_t bufOffset = bufPtr - buf;
 
         if (strncmp(bufPtr, yaml_signature, strlen(yaml_signature)) == 0)
-        {
             fmt = FileStorage::FORMAT_YAML;
-        }
         else if (strncmp(bufPtr, json_signature, strlen(json_signature)) == 0)
             fmt = FileStorage::FORMAT_JSON;
         else if (strncmp(bufPtr, xml_signature, strlen(xml_signature)) == 0)
             fmt = FileStorage::FORMAT_XML;
+        else if ((flags & FileStorage::FORMAT_MASK) == FileStorage::FORMAT_YAML)
+            fmt = FileStorage::FORMAT_YAML;
         else if ((flags & FileStorage::FORMAT_MASK) == FileStorage::FORMAT_YAML_1_0)
             fmt = FileStorage::FORMAT_YAML_1_0;
+        else if ((flags & FileStorage::FORMAT_MASK) == FileStorage::FORMAT_JSON)
+            fmt = FileStorage::FORMAT_JSON;
+        else if ((flags & FileStorage::FORMAT_MASK) == FileStorage::FORMAT_XML)
+            fmt = FileStorage::FORMAT_XML;
+
         else if (strbufsize == bufOffset)
             CV_Error(cv::Error::StsBadArg, "Input file is invalid");
         else
