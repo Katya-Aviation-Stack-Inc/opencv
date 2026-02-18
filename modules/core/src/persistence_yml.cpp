@@ -732,20 +732,20 @@ public:
                     str_end++;
                     if ((fs->getFormat() & FileStorage::FORMAT_MASK) != FileStorage::FORMAT_YAML_1_0)
                     {
-                        size_t len = str_end - ptr;
-                        if (len == 4 && memcmp(ptr, "true", 4) == 0) {
+                        size_t val_len = str_end - ptr;
+                        if (val_len == 4 && memcmp(ptr, "true", 4) == 0) {
                             int64_t ival = 1;
                             node.setValue(FileNode::INT, &ival);
                             ptr = endptr;
                             return ptr;
                         }
-                        else if (len == 5 && memcmp(ptr, "false", 5) == 0) {
+                        else if (val_len == 5 && memcmp(ptr, "false", 5) == 0) {
                             int64_t ival = 0;
                             node.setValue(FileNode::INT, &ival);
                             ptr = endptr;
                             return ptr;
                         }
-                        else if (len == 4 && memcmp(ptr, "null", 4) == 0) {
+                        else if (val_len == 4 && memcmp(ptr, "null", 4) == 0) {
                             ptr = endptr;
                             return ptr;
                         }
