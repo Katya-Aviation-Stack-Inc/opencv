@@ -107,7 +107,7 @@ public class FASTFeatureDetectorTest extends OpenCVTestCase {
     public void testReadYml() {
         String filename = OpenCVTestRunner.getTempFileName("yml");
 
-        writeFile(filename, "%YAML:1.0\n---\nthreshold: 130\nnonmaxSuppression: 1\ntype: 2\n");
+        writeFile(filename, "%YAML 1.2\n---\nthreshold: 130\nnonmaxSuppression: 1\ntype: 2\n");
         detector.read(filename);
 
         assertEquals(130, detector.getThreshold());
@@ -118,7 +118,7 @@ public class FASTFeatureDetectorTest extends OpenCVTestCase {
 
         detector.detect(grayChess, keypoints1);
 
-        writeFile(filename, "%YAML:1.0\n---\nthreshold: 150\nnonmaxSuppression: 1\ntype: 2\n");
+        writeFile(filename, "%YAML 1.2\n---\nthreshold: 150\nnonmaxSuppression: 1\ntype: 2\n");
         detector.read(filename);
 
         MatOfKeyPoint keypoints2 = new MatOfKeyPoint();
@@ -133,7 +133,7 @@ public class FASTFeatureDetectorTest extends OpenCVTestCase {
 
         detector.write(filename);
 
-        String truth = "%YAML:1.0\n---\nname: \"Feature2D.FastFeatureDetector\"\nthreshold: 10\nnonmaxSuppression: 1\ntype: 2\n";
+        String truth = "%YAML 1.2\n---\nname: \"Feature2D.FastFeatureDetector\"\nthreshold: 10\nnonmaxSuppression: 1\ntype: 2\n";
         String data = readFile(filename);
 
         assertEquals(truth, data);
